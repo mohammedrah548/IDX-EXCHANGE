@@ -1,0 +1,49 @@
+import pandas as pd
+import glob
+import os
+
+csv_folder = "."
+
+
+listing_files = glob.glob(os.path.join(csv_folder, "CRMLSListing*.csv"))
+sold_files = glob.glob(os.path.join(csv_folder, "CRMLSSold*.csv"))
+
+print("Listing files found:", len(listing_files))
+print("Sold files found:", len(sold_files))
+
+
+listings_list = []
+for file in listing_files:
+    df = pd.read_csv(file, low_memory=False)
+    print(file, "rows before concat:", len(df))
+    listings_list.append(df)
+
+listings = pd.concat(listings_list, ignore_index=True)
+
+
+sold_list = []
+for file in sold_files:
+    df = pd.read_csv(file, low_memory=False)
+    print(file, "rows before concat:", len(df))
+    sold_list.append(df)
+
+sold = pd.concat(sold_list, ignore_index=True)
+
+print("Listings rows after concat:", len(listings))
+print("Sold rows after concat:", len(sold))
+
+
+listings_residential = listings[listings["PropertyType"] == "Residential"]
+sold_residential = sold[sold["PropertyType"] == "Residential"]
+
+print("Listings rows before Residential filter:", len(listings))
+print("Listings rows after Residential filter:", len(listings_residential))
+
+print("Sold rows before Residential filter:", len(sold))
+print("Sold rows after Residential filter:", len(sold_residential))
+
+
+listings_residential.to_csv("combined_listings_residential.csv", index=False)
+sold_residential.to_csv("combined_sold_residential.csv", index=False)
+
+print("Done! Files saved.")
